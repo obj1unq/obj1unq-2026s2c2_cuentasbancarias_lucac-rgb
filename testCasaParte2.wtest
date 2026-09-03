@@ -1,0 +1,40 @@
+import casa.*
+
+describe "casa de pepe y julian pt2"{
+
+    method initialize(){
+        casa.cuentaActual(cuentaCombinada)
+        cuentaCombinada.cuentaPrimaria(cuentaGastos)
+        cuentaCombinada.cuentaSecundaria(cuentaCorriente)
+    }
+
+    test "saldos cuenta combinada"{
+        cuentaCorriente.deposito(200)
+        cuentaGastos.deposito(70, 20)
+        assert.equals(250, cuentaCombinada.saldoCombinado())
+    }
+
+    test "gastos cuenta combinada"{
+        cuentaGastos.deposito(100, 20)
+        cuentaCorriente.deposito(300)
+        assert.equals(380, cuentaCombinada.saldoCombinado())
+        assert.equals(80, cuentaGastos.saldo())
+
+        casa.gastarDinero(280)
+        assert.equals(280, casa.gastosTotalesMes())
+        assert.equals(100, cuentaCombinada.saldoCombinado())
+        assert.equals(0, cuentaGastos.saldo())
+        assert.equals(100, cuentaCorriente.saldo())
+
+        assert.throwsException({ cuentaGastos.deposito(10, 20) })
+        assert.equals (100, cuentaGastos.saldo())
+
+        assert.throwsException({ casa.gastarDinero(1000) })
+        assert.equals(100, cuentaCombinada.saldoCombinado())
+        assert.equals(0, cuentaGastos.saldo())
+    }
+    
+
+
+}
+

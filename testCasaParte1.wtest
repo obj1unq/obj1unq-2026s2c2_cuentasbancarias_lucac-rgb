@@ -4,17 +4,22 @@ describe "casa de pepe y julian" {
 
   method initialize(){
     cuentaCorriente.deposito(300)
-    cuentaCasa.cuentaActual(cuentaCorriente)
-    cuentaCasa.actualizarSaldo()
-    cuentaCasa.gastarDinero(200)
+    casa.cuentaActual(cuentaCorriente)
+    casa.gastarDinero(400)
   }
 
-test "Test de gastos"{
-  assert.equals(200, cuentaCasa.gastosTotalesMes())
+  test "Test de gastos"{
+    assert.equals(600, casa.gastosTotalesMes())
   }
 
-test "Test de saldo"{
-  assert.equals(300, cuentaCasa.saldo())
+  test "Test de saldo"{
+    assert.equals(-300, casa.saldo())
+}
+
+  test "Test de mes"{
+    casa.cambiarMes()
+    assert.equals(0, casa.gastosTotalesMes())
+
 }
 
 }

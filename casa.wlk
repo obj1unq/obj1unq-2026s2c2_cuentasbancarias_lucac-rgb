@@ -1,11 +1,13 @@
-object cuentaCasa{
+object casa{
 
-var saldo = 0
 var gastosTotalesMes = 0
 var mesActual = 1
 var cuentaActual = cuentaCorriente
+var viveres = 0
+var montoReparaciones = 0
+var estrategiaActual = estrategiaMinimo
 
-method saldo(){return saldo}
+method saldo(){return cuentaActual.saldo()}
 
 method cuentaActual(){return cuentaActual}
 
@@ -20,26 +22,64 @@ method cambiarMes(){
     gastosTotalesMes = 0
 }
 
-method saldoCuentaActual(){
-    return cuentaActual.saldo()
-}
 
 method gastosTotalesMes(){return gastosTotalesMes}
 
-method actualizarSaldo(){
-    saldo = saldo + self.saldoCuentaActual()
-}
 
 method gastarDinero(monto){
     gastosTotalesMes = gastosTotalesMes + monto
-    saldo = saldo - monto
+    cuentaActual.extraccion(monto)
+}
+
+method viveres(){return viveres}
+
+method viveres(_viveres){
+    viveres = _viveres
+}
+
+method montoReparaciones(){return montoReparaciones}
+
+method comprarViveres(porcentaje, calidad){
+    self.validarPorcentaje(porcentaje)
+    self.gastarDinero(porcentaje * calidad)
+    viveres = viveres + porcentaje
 }
 
 
-
+method validarPorcentaje(porcentaje){
+    if(viveres + porcentaje > 100){
+        self.error("supera el 100% de los viveres")
+    }
 }
 
-object cuentaCorriente{
+method romper(monto){
+    montoReparaciones = montoReparaciones + monto
+}
+
+method reparar(){
+    if(self.hayQueHacerReparaciones()){
+        self.gastarDinero(montoReparaciones)
+        montoReparaciones = 0
+    }
+}
+
+method hayQueHacerReparaciones(){return montoReparaciones > 0}
+
+method hayViveresSuficientes(){return viveres >= 40}
+
+method estaEnOrden(){
+   return not self.hayQueHacerReparaciones() and self.hayViveresSuficientes()
+}
+
+method estrategiaActual(){return estrategiaActual}
+
+method estrategiaActual(_estrategiaActual){
+    estrategiaActual = _estrategiaActual
+    }
+}
+
+
+object cuentaCorriente {
 
 var saldo = 0
 
@@ -82,12 +122,10 @@ object  cuentaCombinada {
 var cuentaPrimaria = cuentaCorriente
 var cuentaSecundaria = cuentaGastos
 var montoRestante = 0
-var saldo = 0
 
-method saldo(){return saldo}
 
 method saldoCombinado(){
-    saldo = cuentaPrimaria.saldo() + cuentaSecundaria.saldo()
+    return cuentaPrimaria.saldo() + cuentaSecundaria.saldo()
 }
 
 method montoRestante(){return montoRestante} 
@@ -122,6 +160,51 @@ method extraccion(monto){
 method validarExtraccion(monto){
     if(cuentaSecundaria.saldo() + cuentaPrimaria.saldo() < monto){
         self.error("No hay suficiente saldo para realizar la extraccion")
+    }
+
+}
+
+}
+
+object estrategiaMinimo{
+
+var calidad = 1
+
+method calidad(){return calidad}
+
+method calidad(_calidad){
+    calidad = _calidad
+}
+
+method viveresFaltantes(){
+    return 40 - casa.viveres()
+}
+
+method mantenimiento(casa){
+    if (not casa.hayViveresSuficientes()){
+        casa.comprarViveres(self.viveresFaltantes(), calidad)
+    }
+}
+
+}
+
+object estrategiaFull{
+
+const calidad = 5
+
+method mantenimiento(casa){
+    if(casa.estaEnOrden()){
+        if(casa.viveres() < 100){
+            casa.comprarViveres(100 - casa.viveres(), calidad)
+        }  
+    }
+    else{
+        if(not casa.hayViveresSuficientes()){
+            casa.comprarViveres(40-casa.viveres(), calidad)
+        }
+        if(casa.hayQueHacerReparaciones() and casa.saldo() >= casa.montoReparaciones()){
+            casa.reparar()
+        }
     }
 
 }

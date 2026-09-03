@@ -1,0 +1,59 @@
+import casa.*
+
+describe "casa pepe y julian pt4"{
+    
+    test "TestEstrategia Minimo indispensable"{
+        casa.viveres(30)
+        casa.romper(100)
+        cuentaCombinada.cuentaPrimaria(cuentaGastos)
+        cuentaCombinada.cuentaSecundaria(cuentaCorriente)
+        casa.cuentaActual(cuentaCombinada)
+        estrategiaMinimo.calidad(3)
+        casa.estrategiaActual(estrategiaMinimo)
+
+        assert.throwsException({ casa.cambiarMes() })
+
+        cuentaGastos.deposito(100, 20)
+
+        casa.cambiarMes()
+
+        assert.equals(40, casa.viveres())
+        assert.equals(100, casa.montoReparaciones())
+        assert.equals(0, casa.gastosTotalesMes())
+        assert.equals(50, cuentaCombinada.saldoCombinado())
+
+    }
+
+
+    test "Test Estrategia Full"{
+        casa.viveres(30)
+        casa.romper(100)
+        casa.cuentaActual(cuentaCorriente)
+        casa.estrategiaActual(estrategiaFull)
+
+        casa.cambiarMes()
+
+        assert.equals(40, casa.viveres())
+        assert.equals(-50, casa.saldo())
+        assert.equals(100, casa.montoReparaciones())
+
+        cuentaCorriente.deposito(450)
+        assert.equals(400, casa.saldo())
+
+        casa.cambiarMes()
+
+        assert.equals(40, casa.viveres())
+        assert.equals(300, casa.saldo())
+        assert.equals(0, casa.montoReparaciones())
+
+        casa.cambiarMes()
+
+        assert.equals(100, casa.viveres())
+        assert.equals(0, casa.saldo())
+
+        casa.cambiarMes()
+
+        assert.equals(100, casa.viveres())
+        assert.equals(0, casa.saldo())
+    }
+}
