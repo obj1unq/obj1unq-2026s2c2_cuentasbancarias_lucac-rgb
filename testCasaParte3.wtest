@@ -1,0 +1,36 @@
+import casa.*
+
+describe "casa de pepe y julian pt3"{
+
+    method initialize(){
+        cuentaCorriente.deposito(2000)
+        casa.cuentaActual(cuentaCorriente)
+        casa.viveres(30)
+    }
+
+    test "Test de orden de la casa"{
+        casa.romper(1000)
+        assert.notThat(casa.hayViveresSuficientes())
+        assert.that(casa.hayQueHacerReparaciones())
+        assert.notThat(casa.estaEnOrden())
+
+        assert.throwsException({ casa.comprarViveres(80, 2) })
+        assert.equals(30, casa.viveres())
+        assert.equals(2000, casa.saldo())
+        assert.equals(0, casa.gastosTotalesMes())
+
+        casa.comprarViveres(20, 2)
+        assert.that(casa.hayViveresSuficientes())
+        assert.equals(50, casa.viveres())
+        assert.notThat(casa.estaEnOrden())
+        assert.equals(1960, casa.saldo())
+        assert.equals(40, casa.gastosTotalesMes())
+
+        casa.reparar()
+        assert.notThat(casa.hayQueHacerReparaciones())
+        assert.that(casa.estaEnOrden())
+        assert.equals(960, casa.saldo())
+        assert.equals(1040, casa.gastosTotalesMes())
+    }
+
+}
